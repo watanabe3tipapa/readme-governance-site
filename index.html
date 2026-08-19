@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>README 品質ゲート | readme-governance</title>
+  <meta name="description" content="GitHub Actions で複数リポジトリの README 最低品質を継続的に担保する品質ゲート基盤">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --danger: #f85149;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+      background: linear-gradient(180deg, #161b22, #0d1117);
+    }
+    header .container { display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-weight: 700; font-size: 18px; }
+    .logo span { color: var(--accent); }
+    .badge { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; }
+    .hero { padding: 72px 0 56px; text-align: center; }
+    .hero h1 { font-size: 40px; letter-spacing: -0.5px; margin-bottom: 16px; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 auto 28px; }
+    .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; text-decoration: none; font-weight: 600;
+      padding: 12px 24px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .btn-primary { background: #238636; color: #fff; border-color: #2ea043; }
+    .btn-secondary { background: transparent; color: var(--accent); }
+    section { padding: 40px 0; }
+    section h2 { font-size: 24px; margin-bottom: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .card h3 { font-size: 16px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .ok, .ng { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .ok { background: var(--success); }
+    .ng { background: var(--danger); }
+    code {
+      background: #1f2937; padding: 2px 6px; border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+    }
+    ul { list-style: none; }
+    ul li { padding: 6px 0; color: var(--muted); }
+    ul li::before { content: "→"; color: var(--accent); margin-right: 8px; }
+    footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--muted); font-size: 13px; }
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 28px; }
+      .hero { padding: 48px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">README 品質<span>ゲート</span></div>
+      <div class="badge">GitHub Actions</div>
+    </div>
+  </header>
+
+  <div class="hero container">
+    <h1>複数リポジトリの README を<br><em>継続的に</em>守る品質ゲート</h1>
+    <p>組織共通の検査 Action を中核に、各リポジトリは薄い呼び出しワークフローと明示的なポリシーだけを持ちます。PR がポリシーを自己緩和できない、セキュアな設計です。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#install">導入手順</a>
+      <a class="btn btn-secondary" href="#access">導入を相談する</a>
+    </div>
+  </div>
+
+  <section class="container">
+    <h2>何ができるのか</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>最低品質の機械検査</h3>
+        <p>必須見出し・プレースホルダー・相対リンクの欠落を自動で検出し、ファイル行番号付きアノテーションで通知します。</p>
+      </div>
+      <div class="card">
+        <h3>ポリシーの自己緩和を防止</h3>
+        <p>PR はベースブランチで承認済みのポリシーで検査されます。基準を緩める変更はマージ後の次 PR からしか効きません。</p>
+      </div>
+      <div class="card">
+        <h3>最小権限のセキュア運用</h3>
+        <p>初期は <code>contents: read</code> のみ。PR コメント権限を持たずにジョブサマリーとアノテーションで十分なフィードバックを実現します。</p>
+      </div>
+      <div class="card">
+        <h3>期限付き例外管理</h3>
+        <p>例外には理由・承認者・有効期限を必須とし、期限切れ例外はエラーとして扱います。</p>
+      </div>
+      <div class="card">
+        <h3>固定 SHA 参照</h3>
+        <p>共有 Action と外部 Action は完全なコミット SHA で固定し、タグの差し替えによる意図しない変更を抑止します。</p>
+      </div>
+      <div class="card">
+        <h3>段階的導入</h3>
+        <p>可視化 → 必須化 → 定期監査 → 修正 PR 提案と、誤検知率を確認しながら安全に運用を広げられます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" id="install">
+    <h2>導入手順</h2>
+    <ul>
+      <li>呼び出しワークフロー <code>.github/workflows/readme-quality.yml</code> を各リポジトリへ配置</li>
+      <li>リポジトリ固有の <code>.github/readme-policy.yml</code> を作成</li>
+      <li>検査を PR の必須チェックとして有効化</li>
+      <li>共有 Action はレビュー済みリリースの完全 SHA で参照</li>
+    </ul>
+  </section>
+
+  <section class="container">
+    <h2>検証の仕組み</h2>
+    <div class="cards">
+      <div class="card">
+        <h3><span class="ok"></span>正常系</h3>
+        <p>必須見出し・リンク・ライセンスを満たす README は 0 エラーで通過します。</p>
+      </div>
+      <div class="card">
+        <h3><span class="ng"></span>異常系</h3>
+        <p>見出し欠落・プレースホルダー・壊れた相対リンク・重複見出しを検出し、検査を失敗させます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" id="access">
+    <h2>導入を相談する</h2>
+    <p style="color: var(--muted);">この基盤の実装・適用基盤（認証付きの管理コンソール含む）は組織内で非公開運用しています。導入をご検討の際は、リポジトリ管理者へアクセスをご依頼ください。</p>
+  </section>
+
+  <footer>
+    <div class="container">readme-governance · GitHub Actions による README 品質ゲート基盤</div>
+  </footer>
+</body>
+</html>
