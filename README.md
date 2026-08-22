@@ -1,16 +1,58 @@
-# readme-governance-site
+# README Governance — Public Site
 
-GitHub Pages で公開している `readme-governance`（README 品質ゲート基盤）のランディングページです。
+README品質ゲート基盤 **README Governance** の公開ランディングページを管理するリポジトリです。プロダクトの価値、導入時の考え方、品質・セキュリティ上の原則を、外部の導入検討者に向けて紹介します。
 
-https://watanabe3tipapa.github.io/readme-governance-site/
+**公開サイト:** [https://watanabe3tipapa.github.io/readme-governance-site/](https://watanabe3tipapa.github.io/readme-governance-site/)
+
+> このリポジトリは公開ランディングページ専用です。検査Action、管理コンソール、内部設計資料、導入先リポジトリの設定など、組織内で運用する実装情報はここに掲載・リンクしません。
+
+## 概要
+
+公開サイトは、複数リポジトリのREADMEを継続的に管理する品質ゲートの概要を伝えるための入口です。必須見出し・プレースホルダー・相対リンクの検査、ポリシーの自己緩和防止、最小権限、期限付き例外、完全SHA固定、段階的導入という主要な考え方を紹介します。
+
+| 対象読者 | サイトで提供する情報 |
+| --- | --- |
+| 導入を検討する開発組織 | 解決する課題、品質ゲートの仕組み、導入時に確認すべき事項。 |
+| セキュリティ・ガバナンス担当者 | ポリシー統制、最小権限、固定SHA、段階的導入の方針。 |
+| サイト運用担当者 | 公開範囲、コンテンツ更新、検証、GitHub Pagesへのデプロイ手順。 |
 
 ## 構成
 
-- `index.html` … ランディングページ
-- `.github/workflows/deploy-pages.yml` … GitHub Pages へのデプロイ
+| パス | 役割 |
+| --- | --- |
+| `index.html` | 公開ランディングページ本体。見出し、説明、導入手順、問い合わせ導線、スタイルを含みます。 |
+| `.github/workflows/deploy-pages.yml` | `main` 上の `index.html` 変更をGitHub Pagesへデプロイするワークフロー。 |
+| `README_rewrite_plan.md` | README改善の目的、方針、実施順序を記録した作業計画。 |
+
+## コンテンツを更新する
+
+公開ページの文言や構成は `index.html` を編集します。技術仕様の詳細を増やすよりも、導入検討者が「何を解決するのか」「どのように安全に導入するのか」「誰に相談するのか」を把握できることを優先してください。
+
+公開前には、実装情報や未承認の表現が混入していないことを確認します。具体的には、非公開リポジトリのURL、共有Actionの内部パスや固定SHA、OAuth設定値、運用上の秘密情報、内部設計資料へのリンクを掲載しません。また、実際に提供していない機能や、検証できない効果を断定しないでください。
+
+| 確認項目 | 確認内容 |
+| --- | --- |
+| 公開範囲 | 内部リポジトリ、Action、管理コンソール、認証情報へのリンクや詳細を含まない。 |
+| メッセージ | 見出し、導入手順、問い合わせ導線が矛盾せず、導入検討者にとって理解可能である。 |
+| リンク・導線 | ページ内アンカーと外部リンクが意図した場所に遷移する。 |
+| 表示 | 公開URLでデスクトップ・モバイルの表示崩れや読みづらい箇所がない。 |
 
 ## デプロイ
 
-`main` ブランチの `index.html` 変更を push すると、Actions が自動で Pages へデプロイします。
+`main` ブランチへ `index.html` の変更をプッシュすると、GitHub ActionsがGitHub Pagesへのデプロイを開始します。READMEやワークフロー設定だけの変更は、現在のワークフローのパス条件では自動デプロイを開始しません。
 
-> 実装本体（検査 Action・管理コンソール等）は private リポジトリで運用しています。このリポジトリは公開ランディングページのみを保持します。
+```bash
+# 変更内容を確認する
+git diff -- index.html
+
+# 検証後にコミットしてmainへ反映する
+git add index.html
+git commit -m "docs: update landing page"
+git push origin main
+```
+
+デプロイ後は、[公開サイト](https://watanabe3tipapa.github.io/readme-governance-site/) を開き、変更内容、ページ内導線、表示を確認してください。緊急時やワークフローだけを再実行したい場合は、GitHub Actionsの **Deploy landing page to GitHub Pages** を手動実行できます。
+
+## 運用方針
+
+このリポジトリでは、公開ページの分かりやすさと内部実装の保護を両立させます。製品の価値や安全設計は公開して構いませんが、具体的な内部構成・認証情報・運用手順は組織内の管理対象として扱います。公開文面に迷う場合は、実装担当者またはリポジトリ管理者へ確認してください。
